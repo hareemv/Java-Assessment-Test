@@ -11,16 +11,15 @@ import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
 
-/**
- * Parses the simulation input from text or a file.
- * <p>
- * Expected input format (3 lines):
- * <pre>
- *   5 5           // Table size: rows columns
- *   1 2 N         // Robot initial position: row column direction
- *   MRMLRMM       // Sequence of movement commands
- * </pre>
- * Lines may optionally contain trailing comments starting with "//".
+/*
+ * Reads the simulation input (either from a file or a raw string) and
+ * splits it into the three pieces we need:
+ *   1) table size       ->  e.g. "5 6"
+ *   2) robot position   ->  e.g. "1 2 N"
+ *   3) command string   ->  e.g. "MRMLRMM"
+ *
+ * Blank lines are skipped and "// comments" at the end of a line are stripped,
+ * so the input files can be annotated without breaking anything.
  */
 public class InputParser {
 
@@ -29,25 +28,15 @@ public class InputParser {
     private Direction initialDirection;
     private List<Command> commands;
 
-    /**
-     * Parses input from a file path.
-     *
-     * @param filePath the path to the input file.
-     * @return this InputParser instance (for method chaining).
-     * @throws IOException              if the file cannot be read.
-     * @throws IllegalArgumentException if the file content is invalid.
-     */
+    /** Reads the whole file and then delegates to parseText(). */
     public InputParser parseFile(Path filePath) throws IOException {
         String content = Files.readString(filePath);
         return parseText(content);
     }
 
     /**
-     * Parses input from a text string.
-     *
-     * @param text the input text containing 3 lines.
-     * @return this InputParser instance (for method chaining).
-     * @throws IllegalArgumentException if the text is invalid.
+     * Parses a multi-line string. Strips comments, trims whitespace,
+     * drops blank lines, then expects at least 3 meaningful lines.
      */
     public InputParser parseText(String text) {
         List<String> lines = text.lines()
@@ -69,17 +58,13 @@ public class InputParser {
         return this;
     }
 
-    /**
-     * Strips inline comments (anything after "//") from a line.
-     */
+    // chops off anything after "//" so lines like "5 5 // table size" work
     private String stripComment(String line) {
         int commentIndex = line.indexOf("//");
         return commentIndex >= 0 ? line.substring(0, commentIndex) : line;
     }
 
-    /**
-     * Parses the table size line: "rows cols".
-     */
+    // expects "rows cols", e.g. "5 6"
     private void parseTableSize(String line) {
         String[] parts = line.trim().split("\\s+");
         if (parts.length < 2) {
@@ -96,9 +81,7 @@ public class InputParser {
         }
     }
 
-    /**
-     * Parses the robot position line: "row col direction".
-     */
+    // expects "row col direction", e.g. "1 2 N"
     private void parseRobotPosition(String line) {
         String[] parts = line.trim().split("\\s+");
         if (parts.length < 3) {
@@ -116,9 +99,7 @@ public class InputParser {
         }
     }
 
-    /**
-     * Parses the command sequence string into a list of Command objects.
-     */
+    // turns a string like "MRMLRMM" into a list of Command enums
     private void parseCommands(String line) {
         String commandString = line.trim();
         this.commands = new ArrayList<>();
@@ -139,6 +120,7 @@ public class InputParser {
         return initialDirection;
     }
 
+    /** Returns a defensive copy so callers can't mess with our internal list. */
     public List<Command> getCommands() {
         return List.copyOf(commands);
     }

@@ -1,22 +1,18 @@
 package com.robotsimulator.model;
 
-/**
- * Represents the table (grid) on which the robot moves.
- * The table is a rectangular grid defined by rows and columns.
- * The upper-left corner has coordinate (0, 0).
+/*
+ * The grid the robot walks on.
+ *
+ * It's basically just a width and height (rows x cols), with the origin (0,0)
+ * in the top-left corner. The main job of this class is boundary checking —
+ * making sure the robot doesn't walk off the edge.
  */
 public class Table {
 
     private final int rows;
     private final int cols;
 
-    /**
-     * Creates a new Table with the specified dimensions.
-     *
-     * @param rows the number of rows (must be positive).
-     * @param cols the number of columns (must be positive).
-     * @throws IllegalArgumentException if rows or cols are not positive.
-     */
+    /** Both dimensions must be at least 1. */
     public Table(int rows, int cols) {
         if (rows <= 0 || cols <= 0) {
             throw new IllegalArgumentException(
@@ -34,12 +30,7 @@ public class Table {
         return cols;
     }
 
-    /**
-     * Checks whether the given position is within the bounds of this table.
-     *
-     * @param position the position to check.
-     * @return true if the position is on the table, false otherwise.
-     */
+    /** Checks if the position falls within the grid boundaries. */
     public boolean isWithinBounds(Position position) {
         return position.getRow() >= 0
                 && position.getRow() < rows

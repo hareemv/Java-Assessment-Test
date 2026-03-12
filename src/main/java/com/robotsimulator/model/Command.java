@@ -1,17 +1,17 @@
 package com.robotsimulator.model;
 
-/**
- * Represents the available commands that can be issued to a robot.
+/*
+ * The three commands a robot can receive:
+ *   M - move forward one tile
+ *   R - rotate 90 degrees clockwise
+ *   L - rotate 90 degrees counter-clockwise
+ *
+ * Use fromChar() to convert an input character into a Command.
  */
 public enum Command {
 
-    /** Move forward one tile in the current direction. */
     MOVE('M'),
-
-    /** Rotate 90 degrees clockwise (to the right). */
     ROTATE_RIGHT('R'),
-
-    /** Rotate 90 degrees counter-clockwise (to the left). */
     ROTATE_LEFT('L');
 
     private final char code;
@@ -25,11 +25,8 @@ public enum Command {
     }
 
     /**
-     * Parses a single character into a Command.
-     *
-     * @param code the command character ('M', 'R', or 'L', case-insensitive).
-     * @return the corresponding Command.
-     * @throws IllegalArgumentException if the character is not a valid command.
+     * Converts a character like 'M', 'R', or 'L' into the matching Command.
+     * Case-insensitive. Throws if the character isn't recognized.
      */
     public static Command fromChar(char code) {
         char upper = Character.toUpperCase(code);

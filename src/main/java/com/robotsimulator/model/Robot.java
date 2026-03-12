@@ -1,24 +1,19 @@
 package com.robotsimulator.model;
 
-/**
- * Represents a robot that can move on a table grid.
- * The robot has a position and a facing direction, and can execute commands
- * while respecting the table boundaries.
+/*
+ * The robot that lives on a Table.
+ *
+ * It keeps track of where it is and which way it's facing.
+ * You feed it commands (move, turn left, turn right) and it updates its state.
+ * If a move would take it off the table, it just ignores it and stays put.
  */
 public class Robot {
 
-    private Position position;
-    private Direction direction;
-    private final Table table;
+    private Position position;     // where the robot currently is
+    private Direction direction;   // which way it's facing
+    private final Table table;     // the grid it's on (needed for boundary checks)
 
-    /**
-     * Creates a new Robot on the specified table.
-     *
-     * @param position  the initial position of the robot.
-     * @param direction the initial facing direction of the robot.
-     * @param table     the table on which the robot operates.
-     * @throws IllegalArgumentException if the initial position is outside the table.
-     */
+    /** Makes sure the robot starts inside the table. */
     public Robot(Position position, Direction direction, Table table) {
         if (!table.isWithinBounds(position)) {
             throw new IllegalArgumentException(
@@ -37,11 +32,7 @@ public class Robot {
         return direction;
     }
 
-    /**
-     * Executes a single command.
-     *
-     * @param command the command to execute.
-     */
+    /** Runs one command: move forward, turn right, or turn left. */
     public void execute(Command command) {
         switch (command) {
             case MOVE -> moveForward();
@@ -50,23 +41,18 @@ public class Robot {
         }
     }
 
-    /**
-     * Moves the robot forward one tile in its current facing direction.
-     * If the resulting position would be outside the table, the robot stays in place.
+    /*
+     * Try to move one step forward. If that would put us off the table,
+     * we just don't move. No error, no fuss.
      */
     private void moveForward() {
         Position newPosition = position.move(direction);
         if (table.isWithinBounds(newPosition)) {
             position = newPosition;
         }
-        // If out of bounds, the robot simply stays where it is.
     }
 
-    /**
-     * Returns the robot's current state as a formatted string: "row col direction".
-     *
-     * @return the robot state string, e.g. "3 2 E".
-     */
+    /** Returns something like "3 2 E" (row, col, direction). */
     public String getState() {
         return position.getRow() + " " + position.getCol() + " " + direction.getAbbreviation();
     }

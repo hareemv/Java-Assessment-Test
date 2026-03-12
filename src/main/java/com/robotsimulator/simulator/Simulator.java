@@ -8,33 +8,24 @@ import com.robotsimulator.model.Table;
 
 import java.util.List;
 
-/**
- * Orchestrates the robot simulation.
- * Creates a robot on a table and executes a sequence of commands.
+/*
+ * Ties everything together: takes a table + starting config + commands,
+ * creates a Robot, runs the commands one by one, and gives back the result.
+ *
+ * Kept separate from Robot so the robot class stays focused on its own
+ * movement logic and doesn't need to know about parsing or orchestration.
  */
 public class Simulator {
 
     private final Table table;
     private final Robot robot;
 
-    /**
-     * Creates a Simulator with the given table and robot configuration.
-     *
-     * @param table            the table on which the robot moves.
-     * @param initialPosition  the starting position of the robot.
-     * @param initialDirection the starting direction of the robot.
-     */
     public Simulator(Table table, Position initialPosition, Direction initialDirection) {
         this.table = table;
         this.robot = new Robot(initialPosition, initialDirection, table);
     }
 
-    /**
-     * Executes a sequence of commands on the robot.
-     *
-     * @param commands the list of commands to execute.
-     * @return the final state of the robot as a string (e.g. "3 2 E").
-     */
+    /** Runs all the commands and returns the robot's final state, e.g. "3 2 E". */
     public String execute(List<Command> commands) {
         for (Command command : commands) {
             robot.execute(command);
@@ -42,16 +33,10 @@ public class Simulator {
         return robot.getState();
     }
 
-    /**
-     * @return the robot being simulated.
-     */
     public Robot getRobot() {
         return robot;
     }
 
-    /**
-     * @return the table on which the simulation runs.
-     */
     public Table getTable() {
         return table;
     }

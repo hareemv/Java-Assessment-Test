@@ -9,23 +9,19 @@ import java.nio.file.Path;
 import java.util.List;
 
 /**
- * Main entry point for the Robot Simulator application.
- * <p>
- * Usage:
- * <pre>
- *   java -jar robot-simulator.jar input.txt          # Read from file
- *   java -jar robot-simulator.jar "5 5\n1 2 N\nMRM"  # Read from inline text (with newlines)
- * </pre>
- * If no arguments are provided, a built-in demo is executed.
+ * Main entry point. Pass a file path to run from file, or
+ * run with no args to see the built-in demo examples.
  */
 public class RobotSimulatorApp {
 
     public static void main(String[] args) {
+        // No args? Show the demo
         if (args.length == 0) {
             runDemo();
             return;
         }
 
+        // First arg can be a file path or raw text
         String input = args[0];
         try {
             String result = runFromInput(input);
@@ -37,43 +33,49 @@ public class RobotSimulatorApp {
     }
 
     /**
-     * Runs the simulation from a file path or inline text.
-     *
-     * @param input either a file path or inline text.
-     * @return the final robot state.
-     * @throws IOException if a file cannot be read.
+     * Runs the simulation from either a file path or raw inline text.
+     * If the string matches a real file, we read it; otherwise treat it as text.
      */
     public static String runFromInput(String input) throws IOException {
         InputParser parser = new InputParser();
 
-        // Check if the input is a file path
+        // Check if it's a file or just inline text
         Path path = Path.of(input);
         if (path.toFile().exists()) {
             parser.parseFile(path);
         } else {
-            // Treat as inline text (replace literal \n with actual newlines)
+            // Inline text — swap literal \n for real newlines
             String text = input.replace("\\n", "\n");
             parser.parseText(text);
         }
 
+        // Build the simulator and run it
         Simulator simulator = new Simulator(
                 parser.getTable(),
                 parser.getInitialPosition(),
                 parser.getInitialDirection()
         );
 
+        // Run commands and return final state
         List<Command> commands = parser.getCommands();
         return simulator.execute(commands);
     }
 
     /**
-     * Runs the built-in demo examples when no arguments are provided.
+     * Runs the two assessment examples to show the simulator in action.
      */
     private static void runDemo() {
         System.out.println("=== Robot Simulator ===");
         System.out.println();
 
-        // Example 1
+        // --- Example 1 ---
+        // Expected step-by-step:
+        // M: (1,2,S) -> (2,2,S)  | Move south
+        // R: (2,2,S) -> (2,2,W)  | Rotate right: S -> W
+        // M: (2,2,W) -> (2,1,W)  | Move west
+        // L: (2,1,W) -> (2,1,S)  | Rotate left: W -> S
+        // M: (2,1,S) -> (3,1,S)  | Move south
+        // Expected output: 3 1 S
         String example1 = """
                 5 5
                 1 2 S
@@ -95,7 +97,20 @@ public class RobotSimulatorApp {
 
         System.out.println();
 
-        // Example 2
+        // --- Example 2 ---
+        // Expected step-by-step:
+        // L: (1,2,N) -> (1,2,W)  | Rotate left: N -> W
+        // M: (1,2,W) -> (1,1,W)  | Move west
+        // L: (1,1,W) -> (1,1,S)  | Rotate left: W -> S
+        // M: (1,1,S) -> (2,1,S)  | Move south
+        // M: (2,1,S) -> (3,1,S)  | Move south
+        // R: (3,1,S) -> (3,1,W)  | Rotate right: S -> W
+        // M: (3,1,W) -> (3,0,W)  | Move west
+        // M: (3,0,W) -> (3,0,W)  | Blocked by west wall
+        // L: (3,0,W) -> (3,0,S)  | Rotate left: W -> S
+        // R: (3,0,S) -> (3,0,W)  | Rotate right: S -> W
+        // M: (3,0,W) -> (3,0,W)  | Blocked by west wall
+        // Expected output: 3 0 W
         String example2 = """
                 5 4
                 1 2 N
